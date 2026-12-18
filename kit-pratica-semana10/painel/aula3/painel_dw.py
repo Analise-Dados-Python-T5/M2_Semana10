@@ -1,16 +1,13 @@
 import pandas as pd
 import streamlit as st
-from sqlalchemy import create_engine
+
+from conexao import engine  # o PostgreSQL do seu computador (veja conexao.py)
 
 st.set_page_config(page_title="PIB de SC", layout="wide")
 st.title("PIB de Santa Catarina: painel da secretaria")
 
 def br(valor, casas=1):  # 1234.5 -> "1.234,5"
     return f"{valor:,.{casas}f}".replace(",", "X").replace(".", ",").replace("X", ".")
-
-# Conexão: tipo de banco, usuário, senha, host, porta e banco
-URL = "postgresql+psycopg://postgres:senha123@localhost:5432/postgres"
-engine = create_engine(URL)
 
 # Os KPIs vêm da view (camada semântica): ninguém recalcula do seu jeito
 anos = pd.read_sql("SELECT * FROM vw_pib_ano ORDER BY ano", engine)

@@ -1,18 +1,23 @@
+from pathlib import Path
+
 import pandas as pd
-from sqlalchemy import create_engine, text
+from sqlalchemy import text
 
-# O nosso Data Warehouse: um PostgreSQL rodando num contêiner (Semana 8)
-engine = create_engine("postgresql+psycopg://postgres:senha123@localhost:5432/postgres")
+from conexao import engine  # o PostgreSQL do seu computador (veja conexao.py)
 
-# A view depende da tabela: apaga a view antes de recarregar
+# O arquivo de dados, encontrado a partir da pasta deste script
+DADOS = Path(__file__).resolve().parent.parent / "dados" / "pib_SC.parquet"
+
+# As views dependem da tabela: apaga as views antes de recarregar
 with engine.begin() as con:
     con.execute(text("DROP VIEW IF EXISTS vw_pib_ano"))
+    con.execute(text("DROP VIEW IF EXISTS vw_pib_municipio"))
 
 # Carga: a tabela com uma linha por município e ano
-df = pd.read_parquet("../dados/pib_SC.parquet")
+df = pd.read_parquet(DADOS)
 df.to_sql("pib_sc", engine, if_exists="replace", index=False)
 
-# Camada semântica simples: a métrica é definida UMA vez, numa view
+# Camada semântica: as métricas são definidas UMA vez, em views
 with engine.begin() as con:
     con.execute(text("""
         CREATE VIEW vw_pib_ano AS
@@ -23,5 +28,14 @@ with engine.begin() as con:
         FROM pib_sc
         GROUP BY ano
     """))
+    # Usada na prática do Power BI
+    con.execute(text("""
+        CREATE VIEW vw_pib_municipio AS
+        SELECT ano, uf, municipio,
+               municipio || ' (' || uf || ')'               AS municipio_uf,
+               pib_mil_reais * 1000                         AS pib_reais,
+               ROUND(pib_mil_reais * 1000 / pib_per_capita) AS populacao
+        FROM pib_sc
+    """))
 
-print(len(df), "linhas carregadas e a view vw_pib_ano criada")
+print(len(df), "linhas carregadas e as views vw_pib_ano e vw_pib_municipio criadas")

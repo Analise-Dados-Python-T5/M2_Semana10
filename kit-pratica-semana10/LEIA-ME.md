@@ -1,11 +1,12 @@
 # Kit das práticas da Semana 10 (Dashboards)
 
-As práticas em Streamlit rodam no GitHub Codespaces, dentro da cota gratuita da conta pessoal do GitHub.
-As práticas em Power BI rodam no seu Windows, com o Power BI Desktop (gratuito, pela Microsoft Store)
-e o PostgreSQL e o pgAdmin instalados no Módulo 1. Nada disso precisa de cartão.
+A prática em Streamlit da Aula 2 roda no GitHub Codespaces, dentro da cota gratuita da conta pessoal do GitHub.
+A prática em Streamlit da Aula 3 e as práticas em Power BI rodam no seu Windows, com o PostgreSQL e o pgAdmin
+instalados no Módulo 1, o Python, o VS Code e o Power BI Desktop (gratuito, pela Microsoft Store).
+Nada disso precisa de cartão.
 
-Para o Streamlit, arraste a pasta `painel` deste kit para o painel de arquivos do Codespace.
-Para o Power BI, descompacte o kit numa pasta do seu computador.
+Para a Aula 2, arraste a pasta `painel` deste kit para o painel de arquivos do Codespace.
+Para a Aula 3 e o Power BI, descompacte o kit numa pasta do seu computador.
 
 ## Aula 2: o primeiro painel (lendo o arquivo do pipeline)
 
@@ -32,17 +33,30 @@ Para desligar: Ctrl + C.
 Resultado esperado em 2021: Brasil R$ 9,01 tri, R$ 42.248 por pessoa, 18,4% sobre 2020, 5.570 municípios.
 SC: R$ 428,6 bi, R$ 58.401 por pessoa e 22,7%, os mesmos números do painel em Streamlit.
 
-## Aula 3: o painel ligado ao Data Warehouse (PostgreSQL)
+## Aula 3: o painel ligado ao Data Warehouse (PostgreSQL do seu computador)
 
-```bash
-docker run -d --name dw -p 5432:5432 -e POSTGRES_PASSWORD=senha123 postgres:16
-cd ../aula3
-python carregar.py          # 3534 linhas carregadas e a view vw_pib_ano criada
-streamlit run painel_dw.py
+Esta parte roda no seu Windows, e não no Codespace: o banco é o PostgreSQL instalado no Módulo 1.
+Precisa do Python no computador (python.org ou Microsoft Store) e do VS Code.
+
+1. No pgAdmin, crie o banco `dw_pib` (Databases > Create > Database).
+2. Abra `painel/aula3/conexao.py` e troque `SUA_SENHA` pela senha do usuário `postgres` do Módulo 1.
+   Esse arquivo guarda a sua senha: não envie para o GitHub.
+3. No VS Code, abra a pasta do kit e um terminal (Terminal > New Terminal):
+
+```powershell
+cd painel
+python -m pip install -r requirements.txt
+cd aula3
+python carregar.py                  # 3534 linhas carregadas e as views vw_pib_ano e vw_pib_municipio criadas
+python -m streamlit run painel_dw.py
 ```
 
-Se `carregar.py` der erro de conexão, espere alguns segundos (o banco ainda está ligando) e rode de novo.
-A senha `senha123` é só para a aula: nunca use uma senha assim de verdade.
+Na primeira vez, o Streamlit pode pedir um e-mail no terminal: aperte Enter para pular.
+O painel abre no navegador, em `localhost:8501`. Resultado esperado em 2021: R$ 428,6 bi, 22,7% e R$ 58.401.
+
+Se aparecer `password authentication failed`, a senha em `conexao.py` está errada.
+Se aparecer `database "dw_pib" does not exist`, falta criar o banco no pgAdmin (passo 1).
+Se aparecer `connection refused`, o serviço do PostgreSQL está parado (Serviços do Windows > postgresql > Iniciar).
 
 ### Desafio da camada semântica
 
@@ -55,10 +69,10 @@ A senha `senha123` é só para a aula: nunca use uma senha assim de verdade.
 
 ## Aula 3: o Power BI ligado ao PostgreSQL do Módulo 1
 
-1. No pgAdmin, crie o banco `dw_pib` (Databases > Create > Database).
-2. Selecione `dw_pib` > Tools > Query Tool > abra `powerbi/dw_pib.sql` > Execute (F5).
-   O script cria a tabela `pib_sc` (3534 linhas) e as views `vw_pib_ano` e `vw_pib_municipio`.
-   Pode rodar de novo: ele apaga e recria tudo.
+1. O banco `dw_pib` é o mesmo da prática em Streamlit: o `carregar.py` já criou a tabela `pib_sc`
+   (3534 linhas) e as views `vw_pib_ano` e `vw_pib_municipio`.
+2. Quem não fez a parte do Streamlit: crie o banco `dw_pib` no pgAdmin, selecione `dw_pib` > Tools >
+   Query Tool > abra `powerbi/dw_pib.sql` > Execute (F5). O resultado é o mesmo, e pode rodar de novo.
 3. No Power BI: Obter dados > Banco de dados PostgreSQL. Servidor `localhost`, banco `dw_pib`.
    Faça um arquivo em modo Importar (`pib_importar.pbix`) e outro em DirectQuery (`pib_directquery.pbix`).
    Credenciais: aba Banco de dados, usuário `postgres` e a senha do Módulo 1.
@@ -68,6 +82,6 @@ Resultado esperado em 2021: R$ 428,6 bi. No teste do UPDATE, R$ 476,3 bi; não e
 
 ## Para desligar
 
-Ctrl + C no Streamlit, `docker rm -f dw` para apagar o banco e pare o Codespace
-(menu Codespaces, Stop current codespace).
+Para parar um painel do Streamlit, aperte Ctrl + C no terminal.
+Na Aula 2, pare o Codespace no fim (menu Codespaces, Stop current codespace).
 Guarde os arquivos .pbix: eles voltam na Semana 11. O banco `dw_pib` do computador pode ficar.
